@@ -2,10 +2,8 @@ cmake_minimum_required(VERSION 3.16)
 project(cs16cheat CXX)
 
 set(CMAKE_CXX_STANDARD 17)
-set(MH_ROOT "" CACHE PATH "MinHook")
 set(IMGUI_ROOT "" CACHE PATH "ImGui")
 
-file(GLOB MH_SRC "${MH_ROOT}/src/*.c")
 file(GLOB IMGUI_SRC
     "${IMGUI_ROOT}/imgui.cpp"
     "${IMGUI_ROOT}/imgui_draw.cpp"
@@ -19,13 +17,11 @@ add_library(cheat SHARED
     src/dllmain.cpp
     src/hooks.cpp
     src/menu.cpp
-    ${MH_SRC}
     ${IMGUI_SRC}
 )
 
 target_include_directories(cheat PRIVATE
     src
-    "${MH_ROOT}/include"
     "${IMGUI_ROOT}"
     "${IMGUI_ROOT}/backends"
 )
