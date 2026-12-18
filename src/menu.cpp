@@ -10,13 +10,18 @@ namespace Menu {
 static bool gShow = true;
 static IDirect3DDevice9* gDev = nullptr;
 
-static HRESULT WINAPI HP(IDirect3DDevice9* d, const RECT*, const RECT*, HWND, const RGNDATA*) {
+// Сохраняем оригинальный Present
+typedef HRESULT(WINAPI* Present_t)(IDirect3DDevice9*, const RECT*, const RECT*, HWND, const RGNDATA*);
+static Present_t oPresent = nullptr;
+
+static HRESULT WINAPI HP(IDirect3DDevice9* d, const RECT* s, const RECT* sr, HWND w, const RGNDATA* rd) {
     if (!gDev) {
         gDev = d;
         ImGui::CreateContext();
         ImGui_ImplWin32_Init(GetForegroundWindow());
         ImGui_ImplDX9_Init(d);
     }
+
     ImGui_ImplDX9_NewFrame();
     ImGui_ImplWin32_NewFrame();
     ImGui::NewFrame();
@@ -45,7 +50,8 @@ static HRESULT WINAPI HP(IDirect3DDevice9* d, const RECT*, const RECT*, HWND, co
     ImGui::EndFrame();
     ImGui::Render();
     ImGui_ImplDX9_RenderDrawData(ImGui::GetDrawData());
-    return HP(d, nullptr, nullptr, nullptr, nullptr);
+
+    return oPresent ? oPresent(d, s, sr, w, rd) : S_OK;
 }
 
 void Render() {}
@@ -57,14 +63,20 @@ void Init() {
     wc.lpszClassName = L"rc";
     RegisterClassExW(&wc);
 
-    HWND hwnd = CreateWindowExW(0, L"rc", L"", WS_OVERLAPPEDWINDOW, 0,0,1,1, nullptr, nullptr, wc.hInstance, nullptr);
+    HWND hwnd = CreateWindowExW(0, L"rc", L"", WS_OVERLAPPEDWINDOW, 0, 0, 1, 1, nullptr, nullptr, wc.hInstance, nullptr);
+
     IDirect3D9* d3d = Direct3DCreate9(D3D_SDK_VERSION);
     D3DPRESENT_PARAMETERS pp{};
-    pp.Windowed = TRUE; pp.SwapEffect = D3DSWAPEFFECT_DISCARD; pp.BackBufferFormat = D3DFMT_UNKNOWN;
+    pp.Windowed = TRUE;
+    pp.SwapEffect = D3DSWAPEFFECT_DISCARD;
+    pp.BackBufferFormat = D3DFMT_UNKNOWN;
+
     IDirect3DDevice9* dev = nullptr;
     d3d->CreateDevice(D3DADAPTER_DEFAULT, D3DDEVTYPE_HAL, hwnd, D3DCREATE_SOFTWARE_VERTEXPROCESSING, &pp, &dev);
 
     void** vt = *(void***)dev;
+    oPresent = (Present_t)vt[17];
+
     DWORD old;
     VirtualProtect(&vt[17], sizeof(void*), PAGE_EXECUTE_READWRITE, &old);
     vt[17] = &HP;
