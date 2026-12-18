@@ -8,25 +8,47 @@ DWORD FP(const wchar_t* n) {
     if (Process32FirstW(s, &pe)) do {
         if (_wcsicmp(pe.szExeFile, n) == 0) { CloseHandle(s); return pe.th32ProcessID; }
     } while (Process32NextW(s, &pe));
-    CloseHandle(s); return 0;
+    CloseHandle(s);
+    return 0;
 }
 
 int wmain() {
-    DWORD pid = FP(L"hl.exe");
-    if (!pid) { std::wcout << L"hl.exe not found\n"; return 1; }
-    HANDLE h = OpenProcess(PROCESS_ALL_ACCESS, FALSE, pid);
-    if (!h) { std::wcout << L"OpenProcess failed\n"; return 1; }
+    // Ищем hltv.exe, а если не нашли — пробуем hl.exe и cstrike.exe
+    DWORD pid = FP(L"hltv.exe");
+    if (!pid) pid = FP(L"hl.exe");
+    if (!pid) pid = FP(L"cstrike.exe");
 
-    const wchar_t* dll = L"cheat.dll";
-    SIZE_T sz = (wcslen(dll) + 1) * sizeof(wchar_t);
+    if (!pid) {
+        std::wcout << L"hltv.exe / hl.exe not found\n";
+        return 1;
+    }
+    std::wcout << L"Found PID: " << pid << L"\n";
+
+    HANDLE h = OpenProcess(PROCESS_ALL_ACCESS, FALSE, pid);
+    if (!h) {
+        std::wcout << L"OpenProcess failed\n";
+        return 1;
+    }
+
+    // Берём полный путь к cheat.dll рядом с injector.exe
+    wchar_t dllPath[MAX_PATH];
+    GetModuleFileNameW(nullptr, dllPath, MAX_PATH);
+    wchar_t* slash = wcsrchr(dllPath, L'\\');
+    if (slash) *(slash + 1) = 0;
+    wcscat_s(dllPath, L"cheat.dll");
+
+    std::wcout << L"Using DLL: " << dllPath << L"\n";
+
+    SIZE_T sz = (wcslen(dllPath) + 1) * sizeof(wchar_t);
     LPVOID mem = VirtualAllocEx(h, nullptr, sz, MEM_COMMIT | MEM_RESERVE, PAGE_READWRITE);
-    WriteProcessMemory(h, mem, dll, sz, nullptr);
+    WriteProcessMemory(h, mem, dllPath, sz, nullptr);
 
     auto ld = (LPTHREAD_START_ROUTINE)GetProcAddress(GetModuleHandleW(L"kernel32.dll"), "LoadLibraryW");
     HANDLE th = CreateRemoteThread(h, nullptr, 0, ld, mem, 0, nullptr);
     WaitForSingleObject(th, 5000);
 
-    CloseHandle(th); CloseHandle(h);
+    CloseHandle(th);
+    CloseHandle(h);
     std::wcout << L"Injected OK\n";
     return 0;
 }
