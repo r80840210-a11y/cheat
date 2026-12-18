@@ -13,13 +13,13 @@ DWORD FP(const wchar_t* n) {
 }
 
 int wmain() {
-    // Ищем hltv.exe, а если не нашли — пробуем hl.exe и cstrike.exe
-    DWORD pid = FP(L"hltv.exe");
+    // Сначала ищем именно cstrike.exe!
+    DWORD pid = FP(L"cstrike.exe");
     if (!pid) pid = FP(L"hl.exe");
-    if (!pid) pid = FP(L"cstrike.exe");
+    if (!pid) pid = FP(L"hltv.exe");
 
     if (!pid) {
-        std::wcout << L"hltv.exe / hl.exe not found\n";
+        std::wcout << L"cstrike.exe not found\n";
         return 1;
     }
     std::wcout << L"Found PID: " << pid << L"\n";
@@ -30,14 +30,11 @@ int wmain() {
         return 1;
     }
 
-    // Берём полный путь к cheat.dll рядом с injector.exe
     wchar_t dllPath[MAX_PATH];
     GetModuleFileNameW(nullptr, dllPath, MAX_PATH);
     wchar_t* slash = wcsrchr(dllPath, L'\\');
     if (slash) *(slash + 1) = 0;
     wcscat_s(dllPath, L"cheat.dll");
-
-    std::wcout << L"Using DLL: " << dllPath << L"\n";
 
     SIZE_T sz = (wcslen(dllPath) + 1) * sizeof(wchar_t);
     LPVOID mem = VirtualAllocEx(h, nullptr, sz, MEM_COMMIT | MEM_RESERVE, PAGE_READWRITE);
