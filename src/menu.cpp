@@ -3,7 +3,6 @@
 #include "config.h"
 
 namespace Menu {
-static bool gShow = true;
 static HWND gHwnd = nullptr;
 
 static LRESULT CALLBACK WndProc(HWND h, UINT m, WPARAM w, LPARAM l) {
@@ -18,7 +17,6 @@ static DWORD WINAPI MenuThread(LPVOID) {
     wc.lpszClassName = L"RocketMenu";
     RegisterClassExW(&wc);
 
-    // Окно поверх экрана (без рамки)
     gHwnd = CreateWindowExW(
         WS_EX_LAYERED | WS_EX_TOPMOST | WS_EX_TOOLWINDOW,
         L"RocketMenu", L"ROCKET CS 1.6",
@@ -42,4 +40,5 @@ void Init() {
 }
 
 void Render() {}
+}
 }
