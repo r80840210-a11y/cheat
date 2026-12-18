@@ -41,4 +41,3 @@ void Init() {
 
 void Render() {}
 }
-}
