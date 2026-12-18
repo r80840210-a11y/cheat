@@ -35,9 +35,6 @@ static DWORD WINAPI MenuThread(LPVOID) {
     return 0;
 }
 
-void Init() {
-    CreateThread(nullptr, 0, MenuThread, nullptr, 0, nullptr);
-}
-
+void Init() { CreateThread(nullptr, 0, MenuThread, nullptr, 0, nullptr); }
 void Render() {}
 }
