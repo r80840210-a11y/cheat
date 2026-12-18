@@ -5,24 +5,14 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
-
       - name: Setup MSVC
         uses: ilammy/msvc-dev-cmd@v1
         with:
           arch: x86
-
-      - name: Install deps
-        shell: pwsh
-        run: |
-          git clone --depth 1 https://github.com/TsudaKage/MinHook.git deps/minhook
-          git clone --depth 1 -b docking https://github.com/ocornut/imgui.git deps/imgui
-
       - name: Configure
-        run: cmake -B build -A Win32 -DMH_ROOT="${{ github.workspace }}/deps/minhook" -DIMGUI_ROOT="${{ github.workspace }}/deps/imgui"
-
+        run: cmake -B build -A Win32
       - name: Build
         run: cmake --build build --config Release
-
       - name: Upload artifacts
         uses: actions/upload-artifact@v4
         with:
