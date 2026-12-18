@@ -20,7 +20,7 @@ int wmain() {
     if (!pid) pid = FP(L"hltv.exe");
 
     if (!pid) {
-        std::wcout << L"[!] Game process not found. Run the game first!\n";
+        std::wcout << L"[!] cstrike.exe not found! Run the game first.\n";
         system("pause");
         return 1;
     }
@@ -28,7 +28,7 @@ int wmain() {
 
     HANDLE h = OpenProcess(PROCESS_ALL_ACCESS, FALSE, pid);
     if (!h) {
-        std::wcout << L"[!] OpenProcess failed. Run as Administrator!\n";
+        std::wcout << L"[!] OpenProcess failed.\n";
         system("pause");
         return 1;
     }
@@ -40,30 +40,19 @@ int wmain() {
     wcscat_s(dllPath, L"cheat.dll");
 
     if (GetFileAttributesW(dllPath) == INVALID_FILE_ATTRIBUTES) {
-        std::wcout << L"[!] cheat.dll not found next to injector.exe!\n";
+        std::wcout << L"[!] cheat.dll not found!\n";
         system("pause");
         return 1;
     }
 
-    std::wcout << L"[+] DLL path: " << dllPath << L"\n";
+    std::wcout << L"[+] DLL: " << dllPath << L"\n";
 
     SIZE_T sz = (wcslen(dllPath) + 1) * sizeof(wchar_t);
     LPVOID mem = VirtualAllocEx(h, nullptr, sz, MEM_COMMIT | MEM_RESERVE, PAGE_READWRITE);
-    if (!mem) {
-        std::wcout << L"[!] VirtualAllocEx failed!\n";
-        system("pause");
-        return 1;
-    }
-
     WriteProcessMemory(h, mem, dllPath, sz, nullptr);
 
     auto ld = (LPTHREAD_START_ROUTINE)GetProcAddress(GetModuleHandleW(L"kernel32.dll"), "LoadLibraryW");
     HANDLE th = CreateRemoteThread(h, nullptr, 0, ld, mem, 0, nullptr);
-    if (!th) {
-        std::wcout << L"[!] CreateRemoteThread failed!\n";
-        system("pause");
-        return 1;
-    }
     WaitForSingleObject(th, 5000);
 
     CloseHandle(th);
