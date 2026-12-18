@@ -12,6 +12,7 @@ static LRESULT CALLBACK WndProc(HWND h, UINT m, WPARAM w, LPARAM l) {
         if (id == 1) { gCfg.aimEnable = !gCfg.aimEnable; MessageBoxA(h, gCfg.aimEnable ? "Aim ON" : "Aim OFF", "ROCKET", MB_OK); }
         if (id == 2) { gCfg.esp = !gCfg.esp; MessageBoxA(h, gCfg.esp ? "ESP ON" : "ESP OFF", "ROCKET", MB_OK); }
         if (id == 3) { gCfg.bhop = !gCfg.bhop; MessageBoxA(h, gCfg.bhop ? "Bhop ON" : "Bhop OFF", "ROCKET", MB_OK); }
+        if (id == 4) { gCfg.noRecoil = !gCfg.noRecoil; MessageBoxA(h, gCfg.noRecoil ? "NoRecoil ON" : "NoRecoil OFF", "ROCKET", MB_OK); }
     }
     if (m == WM_KEYDOWN && w == VK_INSERT) {
         ShowWindow(gHwnd, IsWindowVisible(gHwnd) ? SW_HIDE : SW_SHOW);
@@ -31,13 +32,14 @@ static DWORD WINAPI MenuThread(LPVOID) {
         WS_EX_TOPMOST,
         L"RocketMenu", L"ROCKET CS 1.6",
         WS_OVERLAPPED | WS_CAPTION | WS_SYSMENU | WS_VISIBLE,
-        40, 40, 260, 220,
+        40, 40, 260, 240,
         nullptr, nullptr, wc.hInstance, nullptr
     );
 
-    CreateWindowW(L"BUTTON", L"Aimbot", WS_CHILD | WS_VISIBLE | BS_PUSHBUTTON, 20, 20, 200, 30, gHwnd, (HMENU)1, wc.hInstance, nullptr);
-    CreateWindowW(L"BUTTON", L"ESP / WH", WS_CHILD | WS_VISIBLE | BS_PUSHBUTTON, 20, 60, 200, 30, gHwnd, (HMENU)2, wc.hInstance, nullptr);
-    CreateWindowW(L"BUTTON", L"Bhop", WS_CHILD | WS_VISIBLE | BS_PUSHBUTTON, 20, 100, 200, 30, gHwnd, (HMENU)3, wc.hInstance, nullptr);
+    CreateWindowW(L"BUTTON", L"Aimbot",     WS_CHILD | WS_VISIBLE | BS_PUSHBUTTON, 20, 20,  200, 30, gHwnd, (HMENU)1, wc.hInstance, nullptr);
+    CreateWindowW(L"BUTTON", L"ESP / WH",   WS_CHILD | WS_VISIBLE | BS_PUSHBUTTON, 20, 60,  200, 30, gHwnd, (HMENU)2, wc.hInstance, nullptr);
+    CreateWindowW(L"BUTTON", L"Bhop",       WS_CHILD | WS_VISIBLE | BS_PUSHBUTTON, 20, 100, 200, 30, gHwnd, (HMENU)3, wc.hInstance, nullptr);
+    CreateWindowW(L"BUTTON", L"No Recoil",  WS_CHILD | WS_VISIBLE | BS_PUSHBUTTON, 20, 140, 200, 30, gHwnd, (HMENU)4, wc.hInstance, nullptr);
 
     ShowWindow(gHwnd, SW_SHOW);
     UpdateWindow(gHwnd);
@@ -53,5 +55,4 @@ static DWORD WINAPI MenuThread(LPVOID) {
 void Init() {
     CreateThread(nullptr, 0, MenuThread, nullptr, 0, nullptr);
 }
-void Render() {}
 }
